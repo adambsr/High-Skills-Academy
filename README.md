@@ -140,15 +140,31 @@ npm run docker:up
 
 This builds the backend when necessary and waits for MongoDB and API health checks. MongoDB replica-set setup and backend indexes happen automatically.
 
-### 5. Create the initial administrator
+### 5. Create accounts
 
-After Docker is healthy, use the administrator credentials configured in `Web/backend/.env`:
+For a fresh installation with your own administrator, use the credentials
+configured in `Web/backend/.env`:
 
 ```powershell
 npm run seed:admin
 ```
 
 This is idempotent: it only creates the configured administrator when no administrator exists.
+
+For a local demonstration instead, load the full development dataset after
+Docker is healthy:
+
+```powershell
+docker compose exec -e CONFIRM_DEVELOPMENT_SEED=replace-local-development-data backend node dist/scripts/seed-development.js
+```
+
+**This replaces application data in the local `plateforme_formations` database.**
+It creates the demo administrator, trainers, learners, catalogue, payments,
+enrollments, and dashboard history. You do not need `seed:admin` for this path.
+Sign in with `admin.demo@formation.test`, `sami.trabelsi@formation.test`, or
+`apprenant01@formation.test`; each uses `Demo2026!Formation`. See
+[`Docs/DEVELOPMENT_SEED.md`](Docs/DEVELOPMENT_SEED.md) for all accounts and
+seed coverage. Re-running the command resets the demo data for another recording.
 
 ### 6. Start the web client
 
@@ -173,9 +189,12 @@ production environments.
 | Web app       | <http://localhost:5173>            | Public High Skills Academy site                           |
 | Containers    | `docker compose ps`                | `backend` and `mongodb` running; `mongodb-init` completed |
 
-The repository also provides `npm run dev:backend`. The normal Compose backend
-loads `Web/backend/.env` directly, while Compose overrides only container-specific
-values such as the internal MongoDB address and upload path.
+The Compose backend already serves port 3000. Do not also start
+`npm run dev:backend` for this setup: that launches a second API process and
+can make browser requests reach a different process than the Docker health
+check. The Compose backend loads `Web/backend/.env` directly, while Compose
+overrides only container-specific values such as the internal MongoDB address
+and upload path.
 
 ### 8. Run the mobile client
 
